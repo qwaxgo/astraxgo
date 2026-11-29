@@ -47,8 +47,12 @@ This project is configured with VSCode DevContainer support for a consistent dev
    - Wait for container to build and start
 
 3. **SSH Setup (for Git operations):**
-   The DevContainer automatically mounts your SSH keys from `~/.ssh/` and forwards SSH agent.
-   Your host `.zshrc` configuration is also mounted for a consistent shell experience.
+   Private keys never enter the container: VS Code forwards the host's ssh-agent, so add your key
+   there first (`ssh-add -l` on the host should list it; on WSL, wsl2-ssh-agent keeps the keys in the
+   Windows ssh-agent). Only `~/.ssh/known_hosts` and `~/.ssh/config` are copied in, and git reads the
+   host's `~/.config/git/config`. Pushes to GitHub go over SSH (`pushInsteadOf`), fetches stay on https.
+   The zsh settings come from [qwaxgo/dotfiles](https://github.com/qwaxgo/dotfiles) (the host's
+   `~/.zshrc` if that clone fails). zsh history and Claude Code's settings survive a rebuild.
    Test SSH connection: `ssh -T git@github.com`
 
 #### DevContainer Features
@@ -56,8 +60,8 @@ This project is configured with VSCode DevContainer support for a consistent dev
 - **Node.js 24** with latest npm, pnpm, and yarn
 - **Pre-installed tools:** git, zsh, oh-my-zsh, vim, nano
 - **Host integration:** Uses your host VSCode settings and extensions
-- **Shell integration:** Your host `.zshrc` configuration is mounted
-- **SSH forwarding:** Access to your host SSH keys and agent
+- **Shell integration:** zsh settings from qwaxgo/dotfiles (fallback: your host `.zshrc`); history kept in a volume
+- **SSH forwarding:** The host's ssh-agent (no private keys in the container)
 - **Port forwarding:** Automatic forwarding of ports 4321 (dev server) and 3000 (preview)
 
 ### Docker Compose Environment
@@ -165,9 +169,10 @@ Available tasks in Command Palette (`Ctrl+Shift+P` → "Tasks: Run Task"):
 
 If SSH connections to GitHub fail:
 
-1. Ensure SSH keys are properly configured: `ssh-add -l`
-2. Test connection: `ssh -T git@github.com`
-3. Restart DevContainer if SSH agent forwarding fails
+1. On the host, check the agent has your key: `ssh-add -l` (empty: `ssh-add ~/.ssh/<key>`)
+2. In the container, check the same: `ssh-add -l`, then `ssh -T git@github.com`
+3. If the host has the key but the container does not ("communication with agent failed"), VS Code
+   is still holding an old agent socket: close the remote connection and reopen the container
 
 ### Port Conflicts
 
