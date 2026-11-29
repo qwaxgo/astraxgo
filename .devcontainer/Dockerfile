@@ -11,7 +11,6 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     git-flow \
     build-essential \
     openssh-client \
-    keychain \
     ripgrep \
     && rm -rf /var/lib/apt/lists/*
 
@@ -44,6 +43,10 @@ WORKDIR /workspace
 # Change ownership of the workspace to the node user
 RUN chown -R node:node /workspace
 
+# Mount point for the zsh history volume; a new named volume copies this
+# ownership, so node can write its history there
+RUN mkdir -p /commandhistory && chown node:node /commandhistory
+
 # Switch to non-root user
 USER node
 
@@ -65,15 +68,16 @@ RUN git clone --depth=1 https://github.com/mattmc3/antidote.git /home/node/.anti
 RUN mkdir -p /home/node/.ssh && \
     chmod 700 /home/node/.ssh
 
-# Create ~/.config as node before ~/.config/gh is bind-mounted; otherwise Docker
-# creates it as root and tools like Astro can't write their config there
+# Create ~/.config as node before ~/.config/gh and ~/.config/git are bind-mounted; otherwise
+# Docker creates it as root and tools like Astro can't write their config there
 RUN mkdir -p /home/node/.config
 
 # Copy setup script
 COPY --chown=node:node .devcontainer/setup_zsh.sh /tmp/setup_zsh.sh
 RUN chmod +x /tmp/setup_zsh.sh
 
-# Configure git safe directory
+# Configure git safe directory (~/.gitconfig stays the container's own; the host's settings
+# come in ~/.config/git)
 RUN git config --global --add safe.directory /workspace
 
 # Copy package files first for better layer caching
