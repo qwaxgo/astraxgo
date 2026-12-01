@@ -39,9 +39,9 @@
       "settings": {
         "terminal.integrated.defaultProfile.linux": "zsh",
         // VS Code's Git uses the container's git, not one of its own
-        "git.path": "/usr/bin/git",
-        "search.ripgrep.path": "/usr/bin/rg",
-        "todo-tree.ripgrep.ripgrep":"/usr/bin/rg"
+        "git.path": "/usr/bin/git"
+        // ripgrep: VS Code's search and Todo Tree use the rg bundled with VS Code (@vscode/ripgrep, the
+        // default); the apt /usr/bin/rg is for the shell and LazyVim (opened in here by dotfiles' devc)
       }
     }
   },
