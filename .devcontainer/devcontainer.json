@@ -39,9 +39,13 @@
       "settings": {
         "terminal.integrated.defaultProfile.linux": "zsh",
         // VS Code's Git uses the container's git, not one of its own
-        "git.path": "/usr/bin/git"
-        // ripgrep: VS Code's search and Todo Tree use the rg bundled with VS Code (@vscode/ripgrep, the
-        // default); the apt /usr/bin/rg is for the shell and LazyVim (opened in here by dotfiles' devc)
+        "git.path": "/usr/bin/git",
+        // ripgrep for Todo Tree: it looks for VS Code's own rg under node_modules/vscode-ripgrep or
+        // @vscode/ripgrep, which VS Code no longer ships ("Failed to find vscode-ripgrep"), so it uses the
+        // apt one (Dockerfile). This also overrides the user setting that names the Windows rg.exe.
+        // The same rg serves the shell and LazyVim (dotfiles' devc)
+        "search.ripgrep.path": "/usr/bin/rg",
+        "todo-tree.ripgrep.ripgrep": "/usr/bin/rg"
       }
     }
   },
